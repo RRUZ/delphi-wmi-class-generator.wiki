@@ -1,0 +1,81 @@
+# Namespace root\CIMV2 #
+
+  * **Class** [Win32\_POTSModem](http://msdn.microsoft.com/en-us/library/aa394360%28VS.85%29.aspx)
+
+### Description ###
+
+This class exposes a property and a function called _Reset_
+
+### Workaround ###
+
+You must rename the property _Reset_
+
+
+---
+
+
+  * **Class** [Win32\_PrinterConfiguration](http://msdn.microsoft.com/en-us/library/aa394364%28VS.85%29.aspx)
+
+### Description ###
+
+The _PrintQuality_ property is of _uint32_ type  this type is mapped to a _Cardinal_ type, however some values returned by this property are negative.
+
+The application create a code like this.
+
+```delphi
+function GetPrintQualityAsString(const APropValue:Cardinal) : string; 
+begin
+Result:='';
+  case APropValue of
+    -1 : Result:='Draft';
+    -2 : Result:='Low';
+    -3 : Result:='Medium';
+    -4 : Result:='High';
+  end;
+end;
+```
+
+
+### Workaround ###
+change the type of the _APropValue_ to _Integer_
+
+```
+function GetPrintQualityAsString(const APropValue:Integer) : string;
+```
+
+
+---
+
+
+
+  * **Class** [Win32\_USBHub](http://msdn.microsoft.com/en-us/library/aa394506%28VS.85%29.aspx)
+
+
+### Description ###
+
+This class exposes a method called _GetDescriptor_ this methoad have two parameters called _RequestLength_
+
+
+### Workaround ###
+you must rename the last parameter _RequestLength_ to _`_`RequestLength_ in this way
+
+```delphi
+   function GetDescriptor(const RequestIndex : Word;const RequestLength : Word;const RequestType : Byte;const RequestValue : Word ; var Buffer : Byte;var _RequestLength : Word): Integer;
+```
+
+
+and change the implementation of this function in this way
+
+```delphi
+//not static, OutParams>1, InParams>0
+function TWin32_USBHub.GetDescriptor(const RequestIndex : Word;const RequestLength : Word;const RequestType : Byte;const RequestValue : Word ; var Buffer : Byte;var _RequestLength : Word): Integer;
+var
+//output variants  helpers
+  vBuffer        : OleVariant;
+  vRequestLength : OleVariant;
+begin
+  Result         := VarIntegerNull(GetInstanceOf.GetDescriptor(RequestIndex,RequestLength,RequestType,RequestValue,vBuffer,vRequestLength));
+  Buffer         := VarByteNull(vBuffer);
+  _RequestLength := VarWordNull(vRequestLength);
+end;
+```
